@@ -312,7 +312,7 @@
  integer,intent(out):: &
     errflg        ! output error flag (-).
 
- real(kind=kind_phys),intent(out),dimension(:):: &
+ real(kind=kind_phys),intent(out),dimension(its:):: &
     maxwidth,   &!
     maxmf,      &!
     ztop_plume
