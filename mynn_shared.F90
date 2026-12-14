@@ -87,15 +87,19 @@ contains
 
  if((t .ge. t0c) .or. (wrt .eq. 'w')) then
     esl  = j0+xc*(j1+xc*(j2+xc*(j3+xc*(j4+xc*(j5+xc*(j6+xc*(j7+xc*j8))))))) 
-    qsat_blend = 0.622*esl/(p-esl) 
+    esl  = min(esl, 0.15*p)
+    qsat_blend = 0.622*esl/max(p-esl, 1.e-5_kind_phys)
  else if(t .le. tice) then
     esi  = k0+xc*(k1+xc*(k2+xc*(k3+xc*(k4+xc*(k5+xc*(k6+xc*(k7+xc*k8)))))))
-    qsat_blend = 0.622*esi/(p-esi)
+    esi  = min(esi, 0.15*p)
+    qsat_blend = 0.622*esi/max(p-esi, 1.e-5_kind_phys)
  else
     esl  = j0+xc*(j1+xc*(j2+xc*(j3+xc*(j4+xc*(j5+xc*(j6+xc*(j7+xc*j8)))))))
     esi  = k0+xc*(k1+xc*(k2+xc*(k3+xc*(k4+xc*(k5+xc*(k6+xc*(k7+xc*k8)))))))
-    rslf = 0.622*esl/(p-esl)
-    rsif = 0.622*esi/(p-esi)
+    esl  = min(esl, 0.15*p)
+    esi  = min(esi, 0.15*p)
+    rslf = 0.622*esl/max(p-esl, 1.e-5_kind_phys)
+    rsif = 0.622*esi/max(p-esi, 1.e-5_kind_phys)
     chi  = (t0c-t)/(t0c-tice)
     qsat_blend = (1.-chi)*rslf + chi*rsif
  end if
