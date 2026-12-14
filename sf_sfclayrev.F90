@@ -709,8 +709,8 @@
 !   24 August 25 (hong@ucar.edu)
 !
     if ( (if_kim_tofd) .and. varf(i).gt.varf_min ) then
-      dx_factor = varf(i)/(dx(i)*dx_factor/32000.+7./8.)    ! < about the same at 4 km
-      zf    = min( varf(i)*tofd_factor,za(i) )
+      dx_factor = 1./(dx(i)/32000.+7./8.)    ! < about the same at 4 km
+      zf    = min( varf(i)*dx_factor*tofd_factor,za(i) )
       fri   = min( max( 1.-br(i),0. ), 1.)
       ff    = log( ( za(i) + zf) / zf )
       cf(i) = ca_square / (ff*ff) * fri
@@ -777,7 +777,7 @@
     endif
 ! TO PREVENT OSCILLATIONS AVERAGE WITH OLD VALUE 
     if ( (if_kim_tofd) .and. (cf(i).gt.1.e-20) ) then
-      ust(i)=0.5*ust(i)+0.5*karman*wspd(i)/psix+0.5*sqrt(cf(i))*wspd(i)                                             
+      ust(i)=0.5*ust(i)+0.5*sqrt((karman/psix)**2+cf(i))*wspd(i)
     else
       ust(i)=0.5*ust(i)+0.5*karman*wspd(i)/psix                                             
     endif
