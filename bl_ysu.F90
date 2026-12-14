@@ -1042,7 +1042,7 @@
 !
    do i = its,ite
      ad(i,1) = 1.
-     f1(i,1) = thx(i,1)-300.+(1.0-bepswitch)*hfx(i)/cont/del(i,1)*dt2
+     f1(i,1) = thx(i,1)-300.+(1.0-bepswitch)*hfx(i)/(cont*pi2d(i,1))/del(i,1)*dt2
    enddo
 !
    do k = kts,kte-1
@@ -1102,11 +1102,11 @@
 #if (NEED_B4B_DURING_CCPP_TESTING == 1)
        ttend = (f1(i,k)-thx(i,k)+300.)*rdt*pi2d(i,k)
        ttnp(i,k) = ttend
-       if(present(dtsfc)) dtsfc(i) = dtsfc(i)+ttend*cont*del(i,k)/pi2d(i,k)
+       if(present(dtsfc)) dtsfc(i) = dtsfc(i)+ttend*cont*del(i,k)
 #elif (NEED_B4B_DURING_CCPP_TESTING != 1)
        ttend = (f1(i,k)-thx(i,k)+300.)*rdt
        ttnp(i,k) = ttend
-       if(present(dtsfc)) dtsfc(i) = dtsfc(i)+ttend*cont*del(i,k)
+       if(present(dtsfc)) dtsfc(i) = dtsfc(i)+ttend*pi2d(i,k)*cont*del(i,k)
 #endif
      enddo
    enddo
