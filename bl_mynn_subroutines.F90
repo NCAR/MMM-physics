@@ -3974,11 +3974,6 @@ ENDIF
       ENDDO
     ENDIF
 
-    !ensure non-negative moist species
-    CALL moisture_check(kte, delt, delp, exner,        &
-                        sqv2, sqc2, sqi2, sqs2, thl,   &
-                        dqv, dqc, dqi, dqs, dth        )
-
     !=====================
     ! OZONE TENDENCY CHECK
     !=====================
@@ -3991,6 +3986,8 @@ ENDIF
     !===================
     ! THETA TENDENCY
     !===================
+    ! From the updated thl and the UPDATED condensate, before moisture_check:
+    ! moisture_check adds the latent heat of its own fill to dth.
     IF (FLAG_QI) THEN
       DO k=kts,kte
          Dth(k)=(thl(k) + xlvcp/exner(k)*sqc2(k)          &
@@ -4011,6 +4008,11 @@ ENDIF
          !&               - th(k))/delt
       ENDDO
     ENDIF
+
+    !ensure non-negative moist species
+    CALL moisture_check(kte, delt, delp, exner,        &
+                        sqv2, sqc2, sqi2, sqs2, thl,   &
+                        dqv, dqc, dqi, dqs, dth        )
 
     !===================
     ! AEROSOL TENDENCIES
