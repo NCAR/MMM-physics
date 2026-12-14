@@ -610,7 +610,7 @@
      thermalli(i) = thlix(i,1)
      pblflg(i) = .true.
      sfcflg(i) = .true.
-     sflux(i) = hfx(i)/rhox(i)/cp + qfx(i)/rhox(i)*ep1*thx(i,1)
+     sflux(i) = hfx(i)/rhox(i)/cp/pi2d(i,1) + qfx(i)/rhox(i)*ep1*thx(i,1)
      if(br(i).gt.0.0) sfcflg(i) = .false.
    enddo
 !
@@ -662,7 +662,7 @@
        phim(i) = (1.-aphi16*hol1)**(-1./4.)
        phih(i) = (1.-aphi16*hol1)**(-1./2.)
        bfx0 = max(sflux(i),0.)
-       hfx0 = max(hfx(i)/rhox(i)/cp,0.)
+       hfx0 = max(hfx(i)/rhox(i)/cp/pi2d(i,1),0.)
        qfx0 = max(ep1*thx(i,1)*qfx(i)/rhox(i),0.)
        wstar3(i) = (govrth(i)*bfx0*hpbl(i))
        wstar(i) = (wstar3(i))**h1
@@ -684,7 +684,7 @@
    do i = its,ite
      if(sfcflg(i).and.sflux(i).gt.0.0)then
        gamfac   = bfac/rhox(i)/wscale(i)
-       hgamt(i) = min(gamfac*hfx(i)/cp,gamcrt)
+       hgamt(i) = min(gamfac*hfx(i)/cp/pi2d(i,1),gamcrt)
        hgamq(i) = min(gamfac*qfx(i),gamcrq)
        vpert = (hgamt(i)+ep1*thx(i,1)*hgamq(i))/bfac*afac
        thermal(i) = thermal(i)+max(vpert,0.)*min(za(i,1)/(sfcfrac*hpbl(i)),1.0)
@@ -888,7 +888,7 @@
                 wscale(i) = min(wscale(i),ust(i)*aphi16)
                 wscale(i) = max(wscale(i),ust(i)/aphi5)
                 gamfac   = bfac/rhox(i)/wscale(i)
-                hgamt(i) = min(gamfac*hfx(i)/cp,gamcrt)
+                hgamt(i) = min(gamfac*hfx(i)/cp/pi2d(i,1),gamcrt)
                 hgamq(i) = min(gamfac*qfx(i),gamcrq)
                 gamfac   = bfac/rhox2(i,k)/wscale(i)
                 hgamt2(i,k) = min(gamfac*radsum/cp,gamcrt)
