@@ -610,7 +610,7 @@
      thermalli(i) = thlix(i,1)
      pblflg(i) = .true.
      sfcflg(i) = .true.
-     sflux(i) = hfx(i)/rhox(i)/cp + qfx(i)/rhox(i)*ep1*thx(i,1)
+     sflux(i) = hfx(i)/rhox(i)/cp/pi2d(i,1) + qfx(i)/rhox(i)*ep1*thx(i,1)
      if(br(i).gt.0.0) sfcflg(i) = .false.
    enddo
 !
@@ -662,7 +662,7 @@
        phim(i) = (1.-aphi16*hol1)**(-1./4.)
        phih(i) = (1.-aphi16*hol1)**(-1./2.)
        bfx0 = max(sflux(i),0.)
-       hfx0 = max(hfx(i)/rhox(i)/cp,0.)
+       hfx0 = max(hfx(i)/rhox(i)/cp/pi2d(i,1),0.)
        qfx0 = max(ep1*thx(i,1)*qfx(i)/rhox(i),0.)
        wstar3(i) = (govrth(i)*bfx0*hpbl(i))
        wstar(i) = (wstar3(i))**h1
@@ -684,7 +684,7 @@
    do i = its,ite
      if(sfcflg(i).and.sflux(i).gt.0.0)then
        gamfac   = bfac/rhox(i)/wscale(i)
-       hgamt(i) = min(gamfac*hfx(i)/cp,gamcrt)
+       hgamt(i) = min(gamfac*hfx(i)/cp/pi2d(i,1),gamcrt)
        hgamq(i) = min(gamfac*qfx(i),gamcrq)
        vpert = (hgamt(i)+ep1*thx(i,1)*hgamq(i))/bfac*afac
        thermal(i) = thermal(i)+max(vpert,0.)*min(za(i,1)/(sfcfrac*hpbl(i)),1.0)
@@ -856,8 +856,7 @@
 
                 radsum=0.
                 do kk = 1,kpbl(i)-1
-                   radflux=rthraten(i,kk)*pi2d(i,kk) !converts theta/s to temp/s
-                   radflux=radflux*cp/g*(p2di(i,kk)-p2di(i,kk+1)) ! converts temp/s to W/m^2
+                   radflux=rthraten(i,kk)*cp/g*(p2di(i,kk)-p2di(i,kk+1)) ! theta/s to W/m^2
                    if (radflux < 0.0 ) radsum=abs(radflux)+radsum
                 enddo
                 radsum=max(radsum,0.0)
@@ -888,7 +887,7 @@
                 wscale(i) = min(wscale(i),ust(i)*aphi16)
                 wscale(i) = max(wscale(i),ust(i)/aphi5)
                 gamfac   = bfac/rhox(i)/wscale(i)
-                hgamt(i) = min(gamfac*hfx(i)/cp,gamcrt)
+                hgamt(i) = min(gamfac*hfx(i)/cp/pi2d(i,1),gamcrt)
                 hgamq(i) = min(gamfac*qfx(i),gamcrq)
                 gamfac   = bfac/rhox2(i,k)/wscale(i)
                 hgamt2(i,k) = min(gamfac*radsum/cp,gamcrt)
@@ -1042,7 +1041,7 @@
 !
    do i = its,ite
      ad(i,1) = 1.
-     f1(i,1) = thx(i,1)-300.+(1.0-bepswitch)*hfx(i)/cont/del(i,1)*dt2
+     f1(i,1) = thx(i,1)-300.+(1.0-bepswitch)*hfx(i)/(cont*pi2d(i,1))/del(i,1)*dt2
    enddo
 !
    do k = kts,kte-1
@@ -1102,11 +1101,11 @@
 #if (NEED_B4B_DURING_CCPP_TESTING == 1)
        ttend = (f1(i,k)-thx(i,k)+300.)*rdt*pi2d(i,k)
        ttnp(i,k) = ttend
-       if(present(dtsfc)) dtsfc(i) = dtsfc(i)+ttend*cont*del(i,k)/pi2d(i,k)
+       if(present(dtsfc)) dtsfc(i) = dtsfc(i)+ttend*cont*del(i,k)
 #elif (NEED_B4B_DURING_CCPP_TESTING != 1)
        ttend = (f1(i,k)-thx(i,k)+300.)*rdt
        ttnp(i,k) = ttend
-       if(present(dtsfc)) dtsfc(i) = dtsfc(i)+ttend*cont*del(i,k)
+       if(present(dtsfc)) dtsfc(i) = dtsfc(i)+ttend*pi2d(i,k)*cont*del(i,k)
 #endif
      enddo
    enddo
