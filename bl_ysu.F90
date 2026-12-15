@@ -856,8 +856,7 @@
 
                 radsum=0.
                 do kk = 1,kpbl(i)-1
-                   radflux=rthraten(i,kk)*pi2d(i,kk) !converts theta/s to temp/s
-                   radflux=radflux*cp/g*(p2di(i,kk)-p2di(i,kk+1)) ! converts temp/s to W/m^2
+                   radflux=rthraten(i,kk)*cp/g*(p2di(i,kk)-p2di(i,kk+1)) ! theta/s to W/m^2
                    if (radflux < 0.0 ) radsum=abs(radflux)+radsum
                 enddo
                 radsum=max(radsum,0.0)
