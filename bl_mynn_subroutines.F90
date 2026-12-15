@@ -3093,7 +3093,7 @@ CONTAINS
 
     !Prepare "constants" for diffusion equation.
     !khdz = rho*Kh/dz = rho*dfh
-    rhosfc     = psfc/(R_d*(tk(kts)+p608*qv(kts)))
+    rhosfc     = psfc/(R_d*tk(kts)*(1.+p608*qv(kts)))
     dtz(kts)   =delt/dz(kts)
     rhoz(kts)  =rho(kts)
     rhoinv(kts)=1./rho(kts)
