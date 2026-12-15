@@ -3470,7 +3470,7 @@ IF (.not. bl_mynn_mixqt) THEN
     qvflux = flqv
     if (qvflux < 0.0) then
        !do not allow specified surface flux to reduce qv below 1e-8 kg/kg
-       qvflux = max(qvflux, (min(0.9*sqv(kts) - 1e-8, 0.0)/dtz(kts)))
+       qvflux = max(qvflux, min(1e-8 - 0.9*sqv(kts), 0.0)/(dtz(kts)*rhosfc*rhoinv(kts)))
     endif
 
 !rho-weighted:  rhosfc*X*rhoinv(k)
