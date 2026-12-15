@@ -6138,6 +6138,7 @@ SUBROUTINE DDMF_JPL(kts,kte,dt,zw,dz,p,              &
 
       !print*, " Begin integration of downdrafts:"
       DO I=1,NDOWN
+         QCn = 0.                ! first guess for condensation_edmf
          dp = 500. + dl*real(I)  ! diameter of plume (meters)
          !print *, "Plume # =", I,"======================="
          DO k=DD_initK(I)-1,KTS+1,-1
