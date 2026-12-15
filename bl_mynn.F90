@@ -810,7 +810,7 @@
 
     !--- turbulent flux for the TKE voundary conditions:
     flq  = flqv + flqc                                  ! Latent
-    flt  = hfx1/(rho1(kts)*cpm ) - xlvcp*flqc/ex1(kts)  ! Temperature flux
+    flt  = hfx1/(rho1(kts)*cpm*ex1(kts)) - xlvcp*flqc/ex1(kts)  ! Potential temperature flux
     fltv = flt + flqv*p608*th_sfc                       ! Virtual temperature flux  
 
     !--- update 1/L using updated sfc heat flux and friction velocity:
