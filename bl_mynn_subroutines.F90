@@ -3093,7 +3093,7 @@ CONTAINS
 
     !Prepare "constants" for diffusion equation.
     !khdz = rho*Kh/dz = rho*dfh
-    rhosfc     = psfc/(R_d*(tk(kts)+p608*qv(kts)))
+    rhosfc     = psfc/(R_d*tk(kts)*(1.+p608*qv(kts)))
     dtz(kts)   =delt/dz(kts)
     rhoz(kts)  =rho(kts)
     rhoinv(kts)=1./rho(kts)
@@ -3470,7 +3470,7 @@ IF (.not. bl_mynn_mixqt) THEN
     qvflux = flqv
     if (qvflux < 0.0) then
        !do not allow specified surface flux to reduce qv below 1e-8 kg/kg
-       qvflux = max(qvflux, (min(0.9*sqv(kts) - 1e-8, 0.0)/dtz(kts)))
+       qvflux = max(qvflux, min(1e-8 - 0.9*sqv(kts), 0.0)/(dtz(kts)*rhosfc*rhoinv(kts)))
     endif
 
 !rho-weighted:  rhosfc*X*rhoinv(k)
@@ -3974,11 +3974,6 @@ ENDIF
       ENDDO
     ENDIF
 
-    !ensure non-negative moist species
-    CALL moisture_check(kte, delt, delp, exner,        &
-                        sqv2, sqc2, sqi2, sqs2, thl,   &
-                        dqv, dqc, dqi, dqs, dth        )
-
     !=====================
     ! OZONE TENDENCY CHECK
     !=====================
@@ -3991,6 +3986,8 @@ ENDIF
     !===================
     ! THETA TENDENCY
     !===================
+    ! From the updated thl and the UPDATED condensate, before moisture_check:
+    ! moisture_check adds the latent heat of its own fill to dth.
     IF (FLAG_QI) THEN
       DO k=kts,kte
          Dth(k)=(thl(k) + xlvcp/exner(k)*sqc2(k)          &
@@ -4011,6 +4008,11 @@ ENDIF
          !&               - th(k))/delt
       ENDDO
     ENDIF
+
+    !ensure non-negative moist species
+    CALL moisture_check(kte, delt, delp, exner,        &
+                        sqv2, sqc2, sqi2, sqs2, thl,   &
+                        dqv, dqc, dqi, dqs, dth        )
 
     !===================
     ! AEROSOL TENDENCIES
@@ -6136,6 +6138,7 @@ SUBROUTINE DDMF_JPL(kts,kte,dt,zw,dz,p,              &
 
       !print*, " Begin integration of downdrafts:"
       DO I=1,NDOWN
+         QCn = 0.                ! first guess for condensation_edmf
          dp = 500. + dl*real(I)  ! diameter of plume (meters)
          !print *, "Plume # =", I,"======================="
          DO k=DD_initK(I)-1,KTS+1,-1
