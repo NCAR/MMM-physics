@@ -1786,6 +1786,7 @@
  real(kind=kind_phys):: tl,tl2,qql,dql,qqd
  real(kind=kind_phys):: th,th2,qqh,dqh
  real(kind=kind_phys):: zsum,qsum,dim,dip,c1,con1,fa1,fa2
+ real(kind=kind_phys):: ztop
  real(kind=kind_phys):: allold,allnew,zz,dzamin,cflmax,decfl
  real(kind=kind_phys),dimension(km):: dz,ww,qq,wd,wa,was
  real(kind=kind_phys),dimension(km):: den,denfac,tk
@@ -1929,7 +1930,8 @@
                 cycle find_kb
              endif
           enddo find_kb
-          find_kt : do kk=kt,km
+          ztop = zi(k+1)
+          find_kt : do kk=kt,km+1
              if( zi(k+1).le.za(kk) ) then
                 kt = kk
                 exit find_kt
@@ -1937,11 +1939,16 @@
                 cycle find_kt
              endif
           enddo find_kt
+! layer top above the top arrival interface: nothing arrives above za(km+1)
+          if( kk.gt.km+1 ) then
+             kt = km+1
+             ztop = za(km+1)
+          endif
           kt = kt - 1
 ! compute q with piecewise constant method
           if( kt.eq.kb ) then
              tl=(zi(k)-za(kb))/dza(kb)
-             th=(zi(k+1)-za(kb))/dza(kb)
+             th=(ztop-za(kb))/dza(kb)
              tl2=tl*tl
              th2=th*th
              qqd=0.5*(qpi(kb)-qmi(kb))
@@ -1962,7 +1969,7 @@
                    qsum = qsum + qa(m) * dza(m)
                 enddo
              endif
-             th=(zi(k+1)-za(kt))/dza(kt)
+             th=(ztop-za(kt))/dza(kt)
              th2=th*th
              qqd=0.5*(qpi(kt)-qmi(kt))
              dqh=qqd*th2+qmi(kt)*th
@@ -1970,6 +1977,8 @@
              qsum  = qsum + dqh*dza(kt)
              qn(k) = qsum/zsum
           endif
+! the means above cover only zi(k) to ztop; the rest of the layer is empty
+          if( ztop.lt.zi(k+1) ) qn(k) = qn(k)*(ztop-zi(k))/dz(k)
           cycle intp
        endif
 !
@@ -1981,7 +1990,13 @@
           precip(i) = precip(i) + qa(k)*dza(k)
           cycle sum_precip
        else if ( za(k).lt.0.0 .and. za(k+1).ge.0.0 ) then
-          precip(i) = precip(i) + qa(k)*(0.0-za(k))
+          if( qpi(k).eq.qmi(k) ) then
+             precip(i) = precip(i) + qa(k)*(0.0-za(k))
+          else
+             tl=(0.0-za(k))/dza(k)
+             qqd=0.5*(qpi(k)-qmi(k))
+             precip(i) = precip(i) + (qqd*tl*tl+qmi(k)*tl)*dza(k)
+          endif
           exit sum_precip
        endif
        exit sum_precip
@@ -2032,6 +2047,7 @@
  real(kind=kind_phys):: tl,tl2,qql,dql,qqd
  real(kind=kind_phys):: th,th2,qqh,dqh
  real(kind=kind_phys):: zsum,qsum,dim,dip,c1,con1,fa1,fa2
+ real(kind=kind_phys):: ztop
  real(kind=kind_phys):: allold,allnew,zz,dzamin,cflmax,decfl
  real(kind=kind_phys),dimension(km):: dz,ww,qq,qq2,wd,wa,wa2,was
  real(kind=kind_phys),dimension(km):: den,denfac,tk
@@ -2199,7 +2215,8 @@
                    cycle find_kb
                 endif
              enddo find_kb
-             find_kt : do kk=kt,km
+             ztop = zi(k+1)
+             find_kt : do kk=kt,km+1
                 if( zi(k+1).le.za(kk) ) then
                    kt = kk
                    exit find_kt
@@ -2207,11 +2224,16 @@
                    cycle find_kt
                 endif
              enddo find_kt
+! layer top above the top arrival interface: nothing arrives above za(km+1)
+             if( kk.gt.km+1 ) then
+                kt = km+1
+                ztop = za(km+1)
+             endif
              kt = kt - 1
 ! compute q with piecewise constant method
              if( kt.eq.kb ) then
                 tl=(zi(k)-za(kb))/dza(kb)
-                th=(zi(k+1)-za(kb))/dza(kb)
+                th=(ztop-za(kb))/dza(kb)
                 tl2=tl*tl
                 th2=th*th
                 qqd=0.5*(qpi(kb)-qmi(kb))
@@ -2232,7 +2254,7 @@
                       qsum = qsum + qa(m) * dza(m)
                    enddo
                 endif
-                th=(zi(k+1)-za(kt))/dza(kt)
+                th=(ztop-za(kt))/dza(kt)
                 th2=th*th
                 qqd=0.5*(qpi(kt)-qmi(kt))
                 dqh=qqd*th2+qmi(kt)*th
@@ -2240,6 +2262,8 @@
                 qsum  = qsum + dqh*dza(kt)
                 qn(k) = qsum/zsum
              endif
+! the means above cover only zi(k) to ztop; the rest of the layer is empty
+             if( ztop.lt.zi(k+1) ) qn(k) = qn(k)*(ztop-zi(k))/dz(k)
              cycle intp
           endif
 !
@@ -2251,7 +2275,13 @@
              precip(i) = precip(i) + qa(k)*dza(k)
              cycle sum_precip
           else if ( za(k).lt.0.0 .and. za(k+1).ge.0.0 ) then
-             precip(i) = precip(i) + qa(k)*(0.0-za(k))
+             if( qpi(k).eq.qmi(k) ) then
+                precip(i) = precip(i) + qa(k)*(0.0-za(k))
+             else
+                tl=(0.0-za(k))/dza(k)
+                qqd=0.5*(qpi(k)-qmi(k))
+                precip(i) = precip(i) + (qqd*tl*tl+qmi(k)*tl)*dza(k)
+             endif
              exit sum_precip
           endif
           exit sum_precip
