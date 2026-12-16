@@ -298,8 +298,8 @@
       if(pcte(j,k).gt.0.) then
         fliq=foealfa(ztp1(j,k))
         fice=1.0-fliq
-        pqc(j,k)=pqc(j,k)+fliq*pcte(j,k)*ztmst
-        pqi(j,k)=pqi(j,k)+fice*pcte(j,k)*ztmst
+        pqc(j,k)=pqc(j,k)+(1.0+pqv(j,k))*fliq*pcte(j,k)*ztmst
+        pqi(j,k)=pqi(j,k)+(1.0+pqv(j,k))*fice*pcte(j,k)*ztmst
       endif
       end do
       end do
@@ -308,7 +308,7 @@
         do j=1,lq
           pt(j,k)=  ztp1(j,k)+(ptte(j,k)-ztt(j,k))*ztmst
           zqp1(j,k)=zqp1(j,k)+(pqte(j,k)-zqq(j,k))*ztmst
-          pqv(j,k)=zqp1(j,k)/(1.0-zqp1(j,k))
+          pqv(j,k)=pqv(j,k)+(1.0+pqv(j,k))*(pqte(j,k)-zqq(j,k))*ztmst
         end do
       end do
 
