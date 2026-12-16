@@ -566,7 +566,7 @@
        fbdke = 0.
        do k = kte, kgwdmin, -1
          if (kblk==0 .and. k<=kbomax(i)) then
-           fbdpe = fbdpe + bnv2(i,k)*(zl(i,komax(i))-zl(i,k))                  &
+           fbdpe = fbdpe + bnv2(i,k)*(zl(i,kbomax(i))-zl(i,k))                 &
                    *del(i,k)/g_/rho(i,k)
            fbdke = 0.5*(u1(i,k)**2.+v1(i,k)**2.)
 !
