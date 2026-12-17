@@ -270,7 +270,7 @@
           zqs  = min(0.5,zqs)
           zcor = 1./(1.-vtmpc1*zqs)
           zqsat(j,k)=zqs*zcor
-          pqte(j,k)=pqvf(j,k)
+          pqte(j,k)=pqvf(j,k)/(1.0+pqv(j,k))
           zqq(j,k) =pqte(j,k)
           ptte(j,k)=ptf(j,k)
           ztt(j,k) =ptte(j,k)
@@ -307,7 +307,6 @@
       do k=1,km
         do j=1,lq
           pt(j,k)=  ztp1(j,k)+(ptte(j,k)-ztt(j,k))*ztmst
-          zqp1(j,k)=zqp1(j,k)+(pqte(j,k)-zqq(j,k))*ztmst
           pqv(j,k)=pqv(j,k)+(1.0+pqv(j,k))*(pqte(j,k)-zqq(j,k))*ztmst
         end do
       end do
