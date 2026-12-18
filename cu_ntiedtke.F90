@@ -2831,10 +2831,13 @@
       real(kind=kind_phys),intent(inout),dimension(klon,klev):: pmfuq,pmfdq,pmful,plude
       real(kind=kind_phys),intent(inout),dimension(klon,klev):: pdmfup,pdmfdp
       real(kind=kind_phys),intent(inout),dimension(klon,klev):: pqsen
-      real(kind=kind_phys),intent(inout),dimension(klon):: prain
-      real(kind=kind_phys),intent(inout),dimension(klon,klev):: pdpmel,plglac
+      real(kind=kind_phys),intent(inout),dimension(klon,klev):: plglac
       real(kind=kind_phys),intent(inout),dimension(klon,klev):: pmfdde_rate
-      real(kind=kind_phys),intent(inout),dimension(klon,klev+1):: pmflxr,pmflxs
+
+!--- output arguments:
+      real(kind=kind_phys),intent(out),dimension(klon):: prain
+      real(kind=kind_phys),intent(out),dimension(klon,klev):: pdpmel
+      real(kind=kind_phys),intent(out),dimension(klon,klev+1):: pmflxr,pmflxs
 
 !--- local variables and arrays:
       logical:: llddraf
