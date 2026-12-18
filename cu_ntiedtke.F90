@@ -270,7 +270,7 @@
           zqs  = min(0.5,zqs)
           zcor = 1./(1.-vtmpc1*zqs)
           zqsat(j,k)=zqs*zcor
-          pqte(j,k)=pqvf(j,k)
+          pqte(j,k)=pqvf(j,k)/(1.0+pqv(j,k))
           zqq(j,k) =pqte(j,k)
           ptte(j,k)=ptf(j,k)
           ztt(j,k) =ptte(j,k)
@@ -298,8 +298,8 @@
       if(pcte(j,k).gt.0.) then
         fliq=foealfa(ztp1(j,k))
         fice=1.0-fliq
-        pqc(j,k)=pqc(j,k)+fliq*pcte(j,k)*ztmst
-        pqi(j,k)=pqi(j,k)+fice*pcte(j,k)*ztmst
+        pqc(j,k)=pqc(j,k)+(1.0+pqv(j,k))*fliq*pcte(j,k)*ztmst
+        pqi(j,k)=pqi(j,k)+(1.0+pqv(j,k))*fice*pcte(j,k)*ztmst
       endif
       end do
       end do
@@ -307,8 +307,7 @@
       do k=1,km
         do j=1,lq
           pt(j,k)=  ztp1(j,k)+(ptte(j,k)-ztt(j,k))*ztmst
-          zqp1(j,k)=zqp1(j,k)+(pqte(j,k)-zqq(j,k))*ztmst
-          pqv(j,k)=zqp1(j,k)/(1.0-zqp1(j,k))
+          pqv(j,k)=pqv(j,k)+(1.0+pqv(j,k))*(pqte(j,k)-zqq(j,k))*ztmst
         end do
       end do
 
@@ -425,7 +424,7 @@
       integer,intent(inout),dimension(klon):: ktype,kcbot,kctop
       logical,intent(inout),dimension(klon):: ldcum
 
-      real(kind=kind_phys),intent(inout),dimension(klon):: pqsen
+      real(kind=kind_phys),intent(inout),dimension(klon,klev):: pqsen
       real(kind=kind_phys),intent(inout),dimension(klon):: prsfc,pssfc,prain
       real(kind=kind_phys),intent(inout),dimension(klon,klev):: pcte,ptte,pqte,pvom,pvol
       real(kind=kind_phys),intent(inout),dimension(klon,klev):: ptu,pqu,plu,plude,pmfu,pmfd
@@ -1279,15 +1278,18 @@
       real(kind=kind_phys),intent(in),dimension(klon,klev):: ptenh,pqenh,pqsenh
       real(kind=kind_phys),intent(in),dimension(klon,klevp1):: paph,pgeoh
 
+!--- inout arguments:
+      integer,intent(inout),dimension(klon,klev):: culab
+
+      real(kind=kind_phys),intent(inout),dimension(klon,klev):: cutu,cuqu,culu
+
 !--- output arguments:
       logical,intent(out),dimension(klon):: ldcum
 
       integer,intent(out),dimension(klon):: ktype
       integer,intent(out),dimension(klon):: cubot,cutop,kdpl
-      integer,intent(out),dimension(klon,klev):: culab
 
       real(kind=kind_phys),intent(out),dimension(klon):: wbase
-      real(kind=kind_phys),intent(out),dimension(klon,klev):: cutu,cuqu,culu
 
 !--- local variables and arrays:
       logical:: needreset
@@ -1851,7 +1853,7 @@
       logical,intent(inout),dimension(klon):: ldcum
 
       integer,intent(inout):: kcum
-      integer,intent(inout),dimension(klon):: kcbot,kctop,kctop0
+      integer,intent(inout),dimension(klon):: ktype,kcbot,kctop,kctop0
       integer,intent(inout),dimension(klon,klev):: klab
 
       real(kind=kind_phys),intent(inout),dimension(klon):: phcbase
@@ -1861,8 +1863,6 @@
       real(kind=kind_phys),intent(inout),dimension(klon,klev):: pmfu,pmfus,pmfuq,pmful,plude,pdmfup
 
 !--- output arguments:
-      integer,intent(out),dimension(klon):: ktype
-
       real(kind=kind_phys),intent(out),dimension(klon):: wup
       real(kind=kind_phys),intent(out),dimension(klon,klev):: plglac,pmfude_rate
 
@@ -2371,12 +2371,11 @@
 !--- inout arguments:
       real(kind=kind_phys),intent(inout),dimension(klon):: prfl
       real(kind=kind_phys),intent(inout),dimension(klon,klev):: pud,pvd
+      real(kind=kind_phys),intent(inout),dimension(klon,klev):: ptd,pqd,pmfd,pmfds,pmfdq,pdmfdp
 
 !--- output arguments:
       logical,intent(out),dimension(klon):: lddraf
       integer,intent(out),dimension(klon):: kdtop
-
-      real(kind=kind_phys),intent(out),dimension(klon,klev):: ptd,pqd,pmfd,pmfds,pmfdq,pdmfdp
 
 !--- local variables and arrays:
       logical,dimension(klon):: llo2
@@ -2832,12 +2831,13 @@
       real(kind=kind_phys),intent(inout),dimension(klon,klev):: pmfuq,pmfdq,pmful,plude
       real(kind=kind_phys),intent(inout),dimension(klon,klev):: pdmfup,pdmfdp
       real(kind=kind_phys),intent(inout),dimension(klon,klev):: pqsen
+      real(kind=kind_phys),intent(inout),dimension(klon,klev):: plglac
+      real(kind=kind_phys),intent(inout),dimension(klon,klev):: pmfdde_rate
 
 !--- output arguments:
-      real(kind=kind_phys),dimension(klon):: prain
-      real(kind=kind_phys),dimension(klon,klev):: pdpmel,plglac
-      real(kind=kind_phys),dimension(klon,klev):: pmfdde_rate
-      real(kind=kind_phys),dimension(klon,klev+1):: pmflxr,pmflxs
+      real(kind=kind_phys),intent(out),dimension(klon):: prain
+      real(kind=kind_phys),intent(out),dimension(klon,klev):: pdpmel
+      real(kind=kind_phys),intent(out),dimension(klon,klev+1):: pmflxr,pmflxs
 
 !--- local variables and arrays:
       logical:: llddraf
@@ -3440,15 +3440,15 @@
       real(kind=kind_phys),intent(in),dimension(klon,klev):: puu,pvu   ! not used.
       real(kind=kind_phys),intent(in),dimension(klon,klev+1):: pgeoh
 
-!--- output arguments:
-      integer,intent(out),dimension(klon):: ktype,kcbot
-      integer,intent(out),dimension(klon,klev):: klab
+!--- inout arguments:
+      integer,intent(inout),dimension(klon):: ktype,kcbot
+      integer,intent(inout),dimension(klon,klev):: klab
 
-      real(kind=kind_phys),intent(out),dimension(klon):: pmfub
-      real(kind=kind_phys),intent(out),dimension(klon,klev):: plrain
-      real(kind=kind_phys),intent(out),dimension(klon,klev):: ptu,pqu,plu
-      real(kind=kind_phys),intent(out),dimension(klon,klev):: pmfu,pmfus,pmfuq,pmful
-      real(kind=kind_phys),intent(out),dimension(klon,klev):: pdmfup
+      real(kind=kind_phys),intent(inout),dimension(klon):: pmfub
+      real(kind=kind_phys),intent(inout),dimension(klon,klev):: plrain
+      real(kind=kind_phys),intent(inout),dimension(klon,klev):: ptu,pqu,plu
+      real(kind=kind_phys),intent(inout),dimension(klon,klev):: pmfu,pmfus,pmfuq,pmful
+      real(kind=kind_phys),intent(inout),dimension(klon,klev):: pdmfup
 
 !--- local variables and arrays:
       integer:: jl,klevp1
